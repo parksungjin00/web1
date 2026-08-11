@@ -1,110 +1,111 @@
 # CLAUDE.md
 
-Guidance for Claude Code (and other AI assistants) working in this repository.
+이 저장소에서 작업하는 Claude Code(및 다른 AI 어시스턴트)를 위한 안내서입니다.
 
-## What this repo is
+## 이 저장소는 무엇인가
 
-`web1` is a small **static HTML personal site** — a Korean-language photo
-journal / love-letter site called **NANAJIN** ("나나진"). Content is written
-in Korean; page titles and image filenames also use Korean.
+`web1`은 **정적 HTML로 만든 작은 개인 사이트**입니다 — **NANAJIN**("나나진")
+이라는 이름의 한국어 사진 기록/러브레터 사이트입니다. 콘텐츠는 한국어로
+작성되어 있으며, 페이지 제목과 이미지 파일명도 한국어입니다.
 
-There is **no build step, no package manager, no framework, no tests, no
-CI**. Every deliverable is a plain `.html` file plus JPG assets served
-straight from the repo root. Anything that looks like an app scaffold
-(node/webpack/etc.) is out of scope — don't introduce one without asking.
+**빌드 단계, 패키지 매니저, 프레임워크, 테스트, CI가 전혀 없습니다.**
+모든 결과물은 저장소 루트에서 그대로 서빙되는 순수 `.html` 파일과 JPG
+에셋뿐입니다. 앱 스캐폴딩처럼 보이는 것(node/webpack 등)은 이 프로젝트의
+범위 밖입니다 — 사용자에게 확인하지 않고 도입하지 마세요.
 
-## Layout
+## 구조
 
-Everything lives at the repo root — there are no subdirectories.
-
-```
-index.html           NANAJIN_TOUR landing page (links to instagram, band, etc.)
-1.html               NANAJIN_NANA — the main content page: photo gallery by
-                     year (2015–2021), embeds Google Analytics, Disqus, Tawk.to
-2.html               NANAJIN_JINI — a hand-written Korean letter, text only
-3.html               Copy of index.html (title "NANAJIN_TOUR")
-4.html               Copy of index.html (title "NANAJIN_TOUR")
-cheakbox             Tiny HTML snippet with three <input type="checkbox">.
-                     Filename is a typo of "checkbox"; extension is missing.
-README.md            One line: "# web1"
-*.jpg / *.JPG        Photos referenced by 1.html, grouped by year in filenames
-                     (Korean prefixes: "2015년", "2017년 결혼", "4주년", …)
-coding.jpg           Hero image used on index.html
-NANA.jpg, NANA S.jpg Portrait images used on 1.html
-```
-
-`3.html` and `4.html` are byte-identical to each other and near-identical
-to `index.html`. Treat them as accidental duplicates unless the user
-says otherwise — don't refactor them into a shared template without
-confirmation.
-
-## Running / previewing
-
-Open any `.html` file directly in a browser, or serve the repo root:
+모든 파일은 저장소 루트에 있으며, 하위 디렉터리는 없습니다.
 
 ```
-python3 -m http.server 8000    # then visit http://localhost:8000/
+index.html           NANAJIN_TOUR 랜딩 페이지 (인스타그램, 밴드 등으로 링크)
+1.html               NANAJIN_NANA — 메인 콘텐츠 페이지: 연도별(2015–2021)
+                     사진 갤러리, Google Analytics, Disqus, Tawk.to 임베드
+2.html               NANAJIN_JINI — 손편지 형식의 한국어 텍스트 페이지
+3.html               index.html 의 복사본 (제목 "NANAJIN_TOUR")
+4.html               index.html 의 복사본 (제목 "NANAJIN_TOUR")
+cheakbox             <input type="checkbox"> 3개짜리 작은 HTML 조각.
+                     파일명은 "checkbox"의 오타이고 확장자도 없음.
+README.md            한 줄짜리: "# web1"
+*.jpg / *.JPG        1.html 에서 참조하는 사진들. 파일명에 연도가 그룹으로
+                     묶여 있음 (한국어 접두사: "2015년", "2017년 결혼",
+                     "4주년", …)
+coding.jpg           index.html 에 쓰이는 히어로 이미지
+NANA.jpg, NANA S.jpg 1.html 에 쓰이는 인물 사진
 ```
 
-That's the whole dev loop. No install, no watcher, no lint.
+`3.html` 과 `4.html` 은 서로 바이트까지 동일하며, `index.html` 과도
+거의 같습니다. 사용자가 별도로 요청하지 않는 한 **우연히 만들어진
+중복 파일**로 취급하세요 — 확인 없이 공용 템플릿으로 리팩터링하지
+마세요.
 
-## Conventions (as they exist today)
+## 실행 / 미리 보기
 
-The existing code is intentionally simple/old-school HTML. When editing,
-**match the surrounding style** rather than modernizing silently:
+`.html` 파일을 브라우저에서 직접 열거나, 저장소 루트를 서빙합니다:
 
-- `<title>` appears **before** `<!doctype html>` (not inside `<head>`).
-  Unusual, but consistent across every page — keep it that way unless
-  the user asks for a cleanup.
-- Presentation uses deprecated HTML: `<font size="…" color="…">`,
-  `align=`, `bgcolor=`, `border=`, inline `width="30%"` on `<img>`,
-  and a `<style>` block that only sets `h1 { text-align: center; }`.
-- Links use `target="blank"` (not `_blank`). Preserved from the
-  original; don't rewrite en masse.
-- Korean text is UTF-8; both `<meta charset="utf-8">` and
-  `<meta http-equiv="Content-type" …>` are set in every `<head>`.
-- Filenames contain spaces and Korean characters (e.g.
-  `2020태안 (2).jpg`). URL-encode them when linking; don't rename
-  assets — the existing pages reference them verbatim.
-- Image tags use lowercase `.jpg` in `src=` even when the file on disk
-  is uppercase `.JPG` (e.g. `IMG_7692.jpg` vs `IMG_7692.JPG`). Case
-  matters on Linux/GitHub Pages hosting — if a picture 404s in
-  production, that mismatch is almost always why. Fix by matching the
-  `src=` to the on-disk casing.
+```
+python3 -m http.server 8000    # 이후 http://localhost:8000/ 접속
+```
 
-## Known quirks and bugs (don't "fix" unprompted)
+개발 루프는 이게 전부입니다. 설치도, 워처도, 린터도 없습니다.
 
-Several of these are wrong but shipped; flag them if you touch the
-surrounding code, but don't sweep them up as a drive-by:
+## 관례 (현재 상태 그대로)
 
-- `1.html`: `gtag('js', newDate());` should be `new Date()` — the
-  space is missing, which throws at load time. Also the GA tag id
-  `UA-G4C8BFJXQ5` looks like a placeholder.
-- `1.html` references `IMG_8939.mp4` in a `<video>` tag, but the file
-  isn't in the repo.
-- `1.html` references `2015년.jpg` / `2015년1.jpg` (lowercase `.jpg`)
-  but the on-disk files are `2015년.JPG` / `2015년1.JPG`.
-- Several `<p>` and `<font>` tags are unclosed or mis-nested (e.g. the
-  `<p style="margin-top:40px;"` on `2.html` never closes its opening
-  tag). Browsers render it, but validators complain.
-- `index.html` / `3.html` / `4.html` contain `<td span style=color:white"`
-  — missing opening quote, `span` used as an attribute name.
-- `2015년 통영 (2).jpg` sits at the repo root as a **9.6 MB** file — the
-  largest asset. If the site ever moves to a host with a size cap,
-  this one is the first to shrink.
-- `cheakbox` is misspelled and has no extension, so GitHub Pages won't
-  serve it as HTML. Rename to `checkbox.html` if the user wants it
-  live.
-- `혼인시고` in the 2019 section is a typo of `혼인신고` (marriage
-  registration). Content, not code — leave unless the user asks.
+기존 코드는 의도적으로 단순하고 옛날식 HTML입니다. 수정할 때는
+**소리 없이 현대화하지 말고, 주변 스타일에 맞추세요**:
 
-## Git workflow for this session
+- `<title>` 이 `<!doctype html>` **앞에** 나옵니다(`<head>` 안이 아님).
+  특이하지만 모든 페이지에서 일관되게 그렇게 되어 있음 — 사용자가
+  정리해 달라고 하지 않는 한 그대로 두세요.
+- 프레젠테이션에 이미 사용 중단된 HTML을 씁니다: `<font size="…" color="…">`,
+  `align=`, `bgcolor=`, `border=`, `<img>` 에 인라인 `width="30%"`, 그리고
+  `h1 { text-align: center; }` 만 설정한 `<style>` 블록.
+- 링크는 `target="_blank"` 가 아니라 `target="blank"` 입니다. 원본 그대로
+  보존되어 있으므로 일괄 수정하지 마세요.
+- 한글 텍스트는 UTF-8 이며, 모든 `<head>` 에 `<meta charset="utf-8">` 과
+  `<meta http-equiv="Content-type" …>` 이 함께 설정되어 있습니다.
+- 파일명에 공백과 한글이 포함되어 있습니다 (예: `2020태안 (2).jpg`).
+  링크할 때는 URL 인코딩하세요 — 에셋의 이름은 바꾸지 마세요. 기존
+  페이지들이 파일명을 그대로 참조합니다.
+- 실제 파일이 대문자 `.JPG` 인데도(예: `IMG_7692.JPG`) `<img>` 태그의
+  `src=` 는 소문자 `.jpg` 로 되어 있습니다 (`IMG_7692.jpg` vs
+  `IMG_7692.JPG`). Linux/GitHub Pages 호스팅에서는 대소문자를 구분하므로,
+  프로덕션에서 사진이 404 뜨는 원인은 거의 항상 이것입니다. `src=` 를
+  디스크 상의 실제 대소문자에 맞춰서 고치면 됩니다.
 
-- Remote: `https://github.com/parksungjin00/web1`
-- Default branch: `main`
-- Work branch for this session: `claude/claude-md-docs-pf0q8c`
-- Commit history is small and informal (`"Add files via upload"`,
-  `"frist ver."`). Keep new messages short and descriptive; you don't
-  need to match the existing prose.
-- Push with `git push -u origin claude/claude-md-docs-pf0q8c`.
-- **Never** open a PR unless the user asks.
+## 알려진 특이사항 및 버그 (요청 없이 "고치지" 마세요)
+
+아래 항목들은 잘못된 상태로 배포되어 있는 것들입니다. 주변 코드를
+건드리게 되면 언급은 하되, 지나가는 김에 한꺼번에 정리하지 마세요:
+
+- `1.html`: `gtag('js', newDate());` 는 `new Date()` 여야 합니다 —
+  공백이 빠져서 로드 시 예외가 발생합니다. GA 태그 ID `UA-G4C8BFJXQ5`
+  도 자리 표시자처럼 보입니다.
+- `1.html` 이 `<video>` 태그로 `IMG_8939.mp4` 를 참조하지만, 해당
+  파일은 저장소에 없습니다.
+- `1.html` 이 `2015년.jpg` / `2015년1.jpg` (소문자 `.jpg`) 를 참조하지만,
+  디스크 상 실제 파일은 `2015년.JPG` / `2015년1.JPG` 입니다.
+- 여러 `<p>` 와 `<font>` 태그가 닫히지 않았거나 중첩이 잘못되어
+  있습니다 (예: `2.html` 의 `<p style="margin-top:40px;"` 는 여는
+  태그가 닫히지 않음). 브라우저는 렌더링하지만 검증기는 경고를 냅니다.
+- `index.html` / `3.html` / `4.html` 에 `<td span style=color:white"`
+  가 있습니다 — 여는 따옴표 누락, `span` 이 속성명처럼 쓰였음.
+- `2015년 통영 (2).jpg` 가 저장소 루트에 **9.6 MB** 로 있으며 가장
+  큰 에셋입니다. 사이트가 파일 크기 제한이 있는 호스트로 옮겨진다면
+  가장 먼저 줄여야 할 파일입니다.
+- `cheakbox` 는 오타이고 확장자도 없어서 GitHub Pages 가 HTML로
+  서빙하지 못합니다. 사용자가 라이브로 올리길 원하면 `checkbox.html`
+  로 이름을 바꾸세요.
+- 2019년 섹션의 `혼인시고` 는 `혼인신고` 의 오타입니다. 코드가 아니라
+  콘텐츠이므로, 사용자가 요청하지 않는 한 그대로 두세요.
+
+## 이 세션의 Git 워크플로
+
+- 리모트: `https://github.com/parksungjin00/web1`
+- 기본 브랜치: `main`
+- 이번 세션 작업 브랜치: `claude/claude-md-docs-pf0q8c`
+- 커밋 히스토리는 짧고 비형식적입니다 (`"Add files via upload"`,
+  `"frist ver."`). 새 커밋 메시지는 짧고 설명적으로 쓰되, 기존
+  스타일을 굳이 따라 할 필요는 없습니다.
+- 푸시는 `git push -u origin claude/claude-md-docs-pf0q8c` 로.
+- 사용자가 요청하지 않는 한 **PR 을 열지 마세요**.
